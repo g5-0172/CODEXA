@@ -9,6 +9,7 @@ public class QuestionBank {
 
     private static void add(String level, String topic,
                             String code, String answer, int points) {
+
         questions.add(new Question(
                 id++, level, topic, code, answer, points
         ));
@@ -19,6 +20,8 @@ public class QuestionBank {
         generateMedium();
         generateHard();
     }
+
+    // EASY QUESTIONS - 50
 
     private static void generateEasy() {
 
@@ -92,6 +95,8 @@ public class QuestionBank {
         }
     }
 
+    // MEDIUM QUESTIONS - 50
+
     private static void generateMedium() {
 
         for (int i = 1; i <= 5; i++) {
@@ -149,7 +154,7 @@ public class QuestionBank {
                     + "set.add(" + i + ");\n"
                     + "set.add(10);\n"
                     + "System.out.println(set.size());",
-                    i == 10 ? "1" : "2", 20);
+                    "2", 20);
 
             add("Medium", "Collections",
                     "TreeSet<Integer> set = new TreeSet<>();\n"
@@ -174,6 +179,8 @@ public class QuestionBank {
                     String.valueOf(i), 20);
         }
     }
+
+    // HARD QUESTIONS - 50
 
     private static void generateHard() {
 
@@ -263,14 +270,14 @@ public class QuestionBank {
                     + "}",
                     i + 15 < 18 ? "Not eligible" : "Allowed", 30);
 
-            add("Hard", "Multithreading",
-                    "Thread t = new Thread(() -> {\n"
-                    + "    System.out.println(\"Task " + i + "\");\n"
-                    + "});\n"
-                    + "t.start();\n"
-                    + "t.join();\n"
-                    + "System.out.println(\"Main\");",
-                    "Task " + i + "\nMain", 30);
+            // Replacement for the Multithreading question
+            add("Hard", "PriorityQueue",
+                    "PriorityQueue<Integer> q = new PriorityQueue<>();\n"
+                    + "q.add(30);\n"
+                    + "q.add(10);\n"
+                    + "q.add(20);\n"
+                    + "System.out.println(q.poll());",
+                    "10", 30);
         }
     }
 

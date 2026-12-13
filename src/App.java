@@ -1,4 +1,4 @@
-import java.util.Scanner;
+ import java.util.Scanner;
 
 public class App {
 
@@ -6,12 +6,12 @@ public class App {
 
         Scanner scanner = new Scanner(System.in);
 
-        System.out.println("==========================================");
-        System.out.println("       CODEXA - THINK. SOLVE. LEARN.");
-        System.out.println("==========================================");
+        System.out.println("\n======================================");
+        System.out.println("              CODEXA");
+        System.out.println("         THINK. SOLVE. LEARN.");
+        System.out.println("======================================");
 
-        System.out.println("Total questions: "
-                + QuestionBank.getTotalQuestions());
+        System.out.println("Total Questions: " + QuestionBank.getTotalQuestions());
 
         boolean running = true;
 
@@ -21,74 +21,69 @@ public class App {
             System.out.println("1. Register");
             System.out.println("2. Login");
             System.out.println("3. Exit");
-            System.out.print("Enter your choice: ");
 
-            String choice = scanner.nextLine().trim();
+            System.out.print("Enter your choice: ");
+            String choice = scanner.nextLine();
 
             switch (choice) {
 
                 case "1":
-
-                    System.out.println("\n========== REGISTRATION ==========");
-
-                    System.out.print("Enter your name: ");
-                    String name = scanner.nextLine().trim();
-
-                    System.out.print("Choose a username: ");
-                    String username = scanner.nextLine().trim();
-
-                    System.out.print("Create a password: ");
-                    String password = scanner.nextLine();
-
-                    if (name.isEmpty()
-                            || !username.matches("[a-zA-Z0-9_]{3,20}")
-                            || password.isEmpty()) {
-
-                        System.out.println(
-                                "Invalid details. Please try again."
-                        );
-                        break;
-                    }
-
-                    AuthManager.register(name, username, password);
+                    registerUser(scanner);
                     break;
 
                 case "2":
-
-                    System.out.println("\n========== LOGIN ==========");
-
-                    System.out.print("Enter username: ");
-                    String loginUsername = scanner.nextLine().trim();
-
-                    System.out.print("Enter password: ");
-                    String loginPassword = scanner.nextLine();
-
-                    int userId = AuthManager.login(
-                            loginUsername, loginPassword
-                    );
-
-                    if (userId != -1) {
-
-                        System.out.println("\nWelcome to CODEXA!");
-
-                        Game game = new Game(scanner, userId);
-                        game.start();
-                    }
-
+                    loginUser(scanner);
                     break;
 
                 case "3":
-
                     System.out.println("\nThank you for playing CODEXA!");
+                    System.out.println("Keep thinking. Keep learning!");
                     running = false;
                     break;
 
                 default:
-
-                    System.out.println("Invalid choice. Try again.");
+                    System.out.println("Invalid choice. Please try again.");
             }
         }
 
         scanner.close();
+    }
+
+    // REGISTER
+    private static void registerUser(Scanner scanner) {
+
+        System.out.println("\n========== REGISTER ==========");
+
+        System.out.print("Enter your name: ");
+        String name = scanner.nextLine();
+
+        System.out.print("Create a username: ");
+        String username = scanner.nextLine();
+
+        System.out.print("Create a password: ");
+        String password = scanner.nextLine();
+
+        AuthManager.register(name, username, password);
+    }
+
+    // LOGIN
+    private static void loginUser(Scanner scanner) {
+
+        System.out.println("\n========== LOGIN ==========");
+
+        System.out.print("Enter your username: ");
+        String username = scanner.nextLine();
+
+        System.out.print("Enter your password: ");
+        String password = scanner.nextLine();
+
+        int userId = AuthManager.login(username, password);
+
+        if (userId != -1) {
+
+            Game game = new Game(scanner, userId);
+            game.start();
+
+        }
     }
 }

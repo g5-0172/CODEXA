@@ -9,31 +9,30 @@ public class DatabaseManager {
     private static final String URL =
             "jdbc:mysql://localhost:3306/codexa";
 
-  private static final String USER =
-        System.getenv("CODEXA_DB_USER");
+    private static final String USER =
+            System.getenv("CODEXA_DB_USER");
 
-private static final String PASSWORD =
-        System.getenv("CODEXA_DB_PASSWORD");
+    private static final String PASSWORD =
+            System.getenv("CODEXA_DB_PASSWORD");
 
-    // Connect to MySQL
-   public static Connection getConnection() throws SQLException {
+    public static Connection getConnection() throws SQLException {
 
-    return DriverManager.getConnection(URL, USER, PASSWORD);
+        if (USER == null || PASSWORD == null) {
+            throw new SQLException(
+                    "Database credentials are not configured."
+            );
+        }
 
-}
+        return DriverManager.getConnection(URL, USER, PASSWORD);
+    }
 
-
-    // Get user's name
     public static String getUserName(int userId) {
 
-        String sql =
-                "SELECT name FROM users WHERE user_id = ?";
+        String sql = "SELECT name FROM users WHERE user_id = ?";
 
-        try (
-            Connection connection = getConnection();
-            PreparedStatement statement =
-                    connection.prepareStatement(sql)
-        ) {
+        try (Connection connection = getConnection();
+                PreparedStatement statement =
+                        connection.prepareStatement(sql)) {
 
             statement.setInt(1, userId);
 
@@ -45,25 +44,20 @@ private static final String PASSWORD =
             }
 
         } catch (SQLException e) {
-            System.out.println("Could not retrieve user name.");
+            System.out.println("Unable to get player name.");
             e.printStackTrace();
         }
 
-        return null;
+        return "Player";
     }
 
-
-    // Get user's username
     public static String getUsername(int userId) {
 
-        String sql =
-                "SELECT username FROM users WHERE user_id = ?";
+        String sql = "SELECT username FROM users WHERE user_id = ?";
 
-        try (
-            Connection connection = getConnection();
-            PreparedStatement statement =
-                    connection.prepareStatement(sql)
-        ) {
+        try (Connection connection = getConnection();
+                PreparedStatement statement =
+                        connection.prepareStatement(sql)) {
 
             statement.setInt(1, userId);
 
@@ -75,60 +69,52 @@ private static final String PASSWORD =
             }
 
         } catch (SQLException e) {
-            System.out.println("Could not retrieve username.");
+            System.out.println("Unable to get username.");
             e.printStackTrace();
         }
 
-        return null;
+        return "Unknown";
     }
 
-
-    // Get user's total score
     public static int getTotalScore(int userId) {
 
         String sql =
-                "SELECT COALESCE(SUM(score), 0) AS total_score "
-                + "FROM scores WHERE user_id = ?";
+                "SELECT COALESCE(SUM(score), 0) AS total " +
+                "FROM scores WHERE user_id = ?";
 
-        try (
-            Connection connection = getConnection();
-            PreparedStatement statement =
-                    connection.prepareStatement(sql)
-        ) {
+        try (Connection connection = getConnection();
+                PreparedStatement statement =
+                        connection.prepareStatement(sql)) {
 
             statement.setInt(1, userId);
 
             try (ResultSet result = statement.executeQuery()) {
 
                 if (result.next()) {
-                    return result.getInt("total_score");
+                    return result.getInt("total");
                 }
             }
 
         } catch (SQLException e) {
-            System.out.println("Could not retrieve total score.");
+            System.out.println("Unable to get total score.");
             e.printStackTrace();
         }
 
         return 0;
     }
 
-
-    // Save completed round score
-    public static void saveScore(
+    public static boolean saveScore(
             int userId,
             int score,
             String difficulty) {
 
         String sql =
-                "INSERT INTO scores (user_id, score, difficulty) "
-                + "VALUES (?, ?, ?)";
+                "INSERT INTO scores (user_id, score, difficulty) " +
+                "VALUES (?, ?, ?)";
 
-        try (
-            Connection connection = getConnection();
-            PreparedStatement statement =
-                    connection.prepareStatement(sql)
-        ) {
+        try (Connection connection = getConnection();
+                PreparedStatement statement =
+                        connection.prepareStatement(sql)) {
 
             statement.setInt(1, userId);
             statement.setInt(2, score);
@@ -136,11 +122,45 @@ private static final String PASSWORD =
 
             statement.executeUpdate();
 
-            System.out.println("Score saved successfully!");
+            return true;
 
         } catch (SQLException e) {
-            System.out.println("Could not save score.");
+            System.out.println("Unable to save score.");
             e.printStackTrace();
+            return false;
+        }
+    }
+    public static boolean saveScore(
+            String username,
+            String playerName,
+            int score,
+            String difficulty) {
+
+        String sql = "SELECT user_id FROM users WHERE username = ?";
+
+        try (Connection connection = getConnection();
+                PreparedStatement statement =
+                        connection.prepareStatement(sql)) {
+
+            statement.setString(1, username);
+
+            try (ResultSet result = statement.executeQuery()) {
+
+                if (result.next()) {
+
+                    int userId = result.getInt("user_id");
+
+                    return saveScore(userId, score, difficulty);
+                }
+            }
+
+            System.out.println("User not found.");
+            return false;
+
+        } catch (SQLException e) {
+            System.out.println("Unable to save score.");
+            e.printStackTrace();
+            return false;
         }
     }
 }

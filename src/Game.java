@@ -17,67 +17,63 @@ public class Game {
 
     public void start() {
 
-        System.out.println("\n========== CODEXA ==========");
-
         String name = DatabaseManager.getUserName(userId);
         String username = DatabaseManager.getUsername(userId);
-
-        if (name == null || username == null) {
-            System.out.println("Could not load user account.");
-            return;
-        }
-
         int previousScore = DatabaseManager.getTotalScore(userId);
 
         player = new Player(userId, name, username, previousScore);
 
-        System.out.println("\nWelcome to CODEXA, " + player.getName() + "!");
+        System.out.println("\n==================================");
+        System.out.println("       WELCOME TO CODEXA!");
+        System.out.println("==================================");
+        System.out.println("Player: " + player.getName());
         System.out.println("Username: " + player.getUsername());
-        System.out.println("Previous total score: " + previousScore);
-        System.out.println("Your current total score: " + player.getScore());
+        System.out.println("Previous Score: " + previousScore);
 
         while (!quitGame) {
 
-            System.out.println("\nChoose difficulty:");
+            System.out.println("\n========== GAME MENU ==========");
             System.out.println("1. Easy");
             System.out.println("2. Medium");
             System.out.println("3. Hard");
             System.out.println("4. Quit Game");
+            System.out.println("===============================");
 
             int choice = readChoice(1, 4);
 
-            if (choice == 4) {
-                quitGame = true;
-                break;
-            }
+            switch (choice) {
 
-            if (choice == 1) {
-                currentDifficulty = "Easy";
-            } else if (choice == 2) {
-                currentDifficulty = "Medium";
-            } else {
-                currentDifficulty = "Hard";
-            }
+                case 1:
+                    currentDifficulty = "Easy";
+                    playGame();
+                    break;
 
-            playRound(currentDifficulty);
+                case 2:
+                    currentDifficulty = "Medium";
+                    playGame();
+                    break;
 
-            if (!quitGame) {
-                System.out.print("\nPlay another round? (yes/no): ");
-                String response = scanner.nextLine().trim();
+                case 3:
+                    currentDifficulty = "Hard";
+                    playGame();
+                    break;
 
-                if (!response.equalsIgnoreCase("yes")) {
+                case 4:
                     quitGame = true;
-                }
+                    break;
             }
         }
 
-        showFinalResult();
+        displayScore();
+
+        System.out.println("\nThank you for playing CODEXA!");
+        System.out.println("Keep learning. Keep solving!");
     }
 
-    private void playRound(String difficulty) {
+    private void playGame() {
 
         List<Question> questions =
-                QuestionBank.getQuestions(difficulty);
+                QuestionBank.getQuestions(currentDifficulty);
 
         if (questions.isEmpty()) {
             System.out.println("No questions found.");
@@ -88,54 +84,85 @@ public class Game {
             questions = questions.subList(0, 10);
         }
 
-        System.out.println("\nStarting " + difficulty + " round!");
-
-        int questionNumber = 1;
         int roundScore = 0;
+        int attempted = 0;
 
-        for (Question q : questions) {
+        boolean roundCompleted = true;
+
+        System.out.println("\n==================================");
+        System.out.println("          CODEXA GAME");
+        System.out.println("==================================");
+        System.out.println("Starting " + currentDifficulty + " round!");
+        System.out.println("You have 10 questions.");
+
+        for (Question question : questions) {
 
             System.out.println("\n--------------------------------");
-            System.out.println("Question " + questionNumber);
-            System.out.println("Topic: " + q.getTopic());
-            System.out.println("Points: " + q.getPoints());
+            System.out.println("Topic: " + question.getTopic());
+            System.out.println("Difficulty: " + question.getDifficulty());
+            System.out.println("Points: " + question.getPoints());
+
             System.out.println("\nPredict the output:\n");
-            System.out.println(q.getCode());
-            System.out.print("Your answer (or Q to quit): ");
+            System.out.println(question.getCode());
 
-            String userAnswer = scanner.nextLine().trim();
+            System.out.print("\nEnter your answer (or Q to quit): ");
 
-            if (userAnswer.equalsIgnoreCase("Q")) {
-                quitGame = true;
-                System.out.println("Round ended.");
-                return;
+            String answer = scanner.nextLine().trim();
+
+            if (answer.equalsIgnoreCase("Q")) {
+
+                roundCompleted = false;
+                break;
             }
 
-            if (userAnswer.equals(q.getAnswer().trim())) {
-                System.out.println("Correct answer!");
-                player.addScore(q.getPoints());
-                roundScore += q.getPoints();
+            attempted++;
+
+            if (answer.equalsIgnoreCase(question.getAnswer().trim())) {
+
+                System.out.println(
+                        "Correct answer! +" + question.getPoints() + " points"
+                );
+
+                roundScore += question.getPoints();
+
             } else {
+
                 System.out.println("Incorrect answer!");
-                System.out.println("Correct output: " + q.getAnswer());
+                System.out.println(
+                        "Correct answer: " + question.getAnswer()
+                );
             }
 
-            System.out.println("Round score: " + roundScore);
-            System.out.println("Total score: " + player.getScore());
-
-            questionNumber++;
+            System.out.println("Round Score: " + roundScore);
         }
 
-        System.out.println("\nRound completed!");
-        System.out.println("Questions attempted: " + questions.size());
-        System.out.println("Round score: " + roundScore);
-        System.out.println("Cumulative score: " + player.getScore());
+        if (roundCompleted) {
+            System.out.println("\nRound completed!");
+        } else {
+            System.out.println("\nRound stopped by player.");
+        }
 
-        DatabaseManager.saveScore(
-                player.getUserId(),
-                roundScore,
-                difficulty
-        );
+        System.out.println("Questions attempted: " + attempted);
+        System.out.println("Round Score: " + roundScore);
+
+        player.addScore(roundScore);
+
+        System.out.println("Cumulative Score: " + player.getScore());
+
+        if (roundScore > 0) {
+
+            boolean saved = DatabaseManager.saveScore(
+                    player.getUserId(),
+                    roundScore,
+                    currentDifficulty
+            );
+
+            if (saved) {
+                System.out.println("Score saved successfully!");
+            } else {
+                System.out.println("Unable to save score.");
+            }
+        }
     }
 
     private int readChoice(int min, int max) {
@@ -143,9 +170,11 @@ public class Game {
         while (true) {
 
             System.out.print("Enter your choice: ");
+
             String input = scanner.nextLine().trim();
 
             try {
+
                 int choice = Integer.parseInt(input);
 
                 if (choice >= min && choice <= max) {
@@ -154,37 +183,24 @@ public class Game {
 
                 System.out.println(
                         "Please choose a number between "
-                        + min + " and " + max + ".");
+                        + min + " and " + max + "."
+                );
 
             } catch (NumberFormatException e) {
+
                 System.out.println("Please enter a valid number.");
             }
         }
     }
 
-    private void showFinalResult() {
+    private void displayScore() {
 
-        System.out.println("\n========== GAME OVER ==========");
+        System.out.println("\n========== YOUR SCORE ==========");
         System.out.println("Player: " + player.getName());
         System.out.println("Username: " + player.getUsername());
-
-        System.out.println(
-                "Points earned this session: "
+        System.out.println("Points earned this session: "
                 + player.getSessionScore());
-
-        System.out.println(
-                "Final cumulative score: "
-                + player.getScore());
-
-        if (player.getScore() >= 300) {
-            System.out.println("Excellent performance!");
-        } else if (player.getScore() >= 100) {
-            System.out.println("Good job! Keep practising.");
-        } else {
-            System.out.println("Keep learning and try again!");
-        }
-
-        System.out.println("\nThank you for playing CODEXA!");
-        System.out.println("Exiting game...");
+        System.out.println("Total Score: " + player.getScore());
+        System.out.println("================================");
     }
 }
