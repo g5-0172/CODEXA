@@ -1,18 +1,71 @@
-## Getting Started
+# CODEXA — THINK. SOLVE. LEARN.
 
-Welcome to the VS Code Java world. Here is a guideline to help you get started to write Java code in Visual Studio Code.
+CODEXA is a console-based Java programming quiz application designed to help students practise and improve their programming knowledge through interactive questions.
 
-## Folder Structure
+Players can create accounts, log in, select difficulty levels, answer programming questions and track their scores.
 
-The workspace contains two folders by default, where:
+## Features
 
-- `src`: the folder to maintain sources
-- `lib`: the folder to maintain dependencies
+- User registration and login
+- Unique usernames
+- Secure password hashing using PBKDF2
+- Easy, Medium and Hard difficulty levels
+- 150 programming questions
+- Automatic score calculation
+- Individual user score tracking
+- MySQL database integration
+- Persistent score storage
 
-Meanwhile, the compiled output files will be generated in the `bin` folder by default.
+## Technologies Used
 
-> If you want to customize the folder structure, open `.vscode/settings.json` and update the related settings there.
+- Java
+- MySQL
+- JDBC
+- MySQL Connector/J
+- Git and GitHub
 
-## Dependency Management
+## Project Structure
 
-The `JAVA PROJECTS` view allows you to manage your dependencies. More details can be found [here](https://github.com/microsoft/vscode-java-dependency#manage-dependencies).
+```text
+CODEXA/
+├── database/
+│   └── codexa.sql
+├── lib/
+│   └── mysql-connector-j-26.10.0.jar
+├── src/
+│   ├── App.java
+│   ├── AuthManager.java
+│   ├── DatabaseManager.java
+│   ├── DBTest.java
+│   ├── Game.java
+│   ├── Player.java
+│   ├── Question.java
+│   └── QuestionBank.java
+├── .gitignore
+└── README.md
+```
+
+## Requirements
+
+- JDK 17 or later
+- MySQL Server
+- MySQL Workbench (recommended)
+- Git
+
+## Installation and Setup
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/g5-0172/CODEXA.git
+cd CODEXA
+```
+
+### 2. Set up the database
+
+1. Open MySQL Workbench.
+2. Open `database/codexa.sql`.
+3. Execute the SQL script.
+4. Confirm that the `codexa` database and its tables have been created.
+
+### 3. Configure database
