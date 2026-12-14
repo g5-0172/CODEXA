@@ -23,11 +23,24 @@ public class AuthManager {
     public static boolean register(String name, String username, String password) {
 
         if (name == null || username == null || password == null
-                || name.trim().isEmpty()
-                || username.trim().isEmpty()
-                || password.isEmpty()) {
+                || name.isBlank()
+                || username.isBlank()
+                || password.isBlank()) {
 
             System.out.println("All fields are required.");
+            return false;
+        }
+
+        name = name.trim();
+        username = username.trim();
+
+        if (name.length() > 100) {
+            System.out.println("Name cannot exceed 100 characters.");
+            return false;
+        }
+
+        if (username.length() > 30) {
+            System.out.println("Username cannot exceed 30 characters.");
             return false;
         }
 
@@ -40,7 +53,7 @@ public class AuthManager {
             try (PreparedStatement checkStatement =
                     connection.prepareStatement(checkSql)) {
 
-                checkStatement.setString(1, username.trim());
+                checkStatement.setString(1, username);
 
                 try (ResultSet result = checkStatement.executeQuery()) {
 
@@ -56,8 +69,8 @@ public class AuthManager {
             try (PreparedStatement insertStatement =
                     connection.prepareStatement(insertSql)) {
 
-                insertStatement.setString(1, name.trim());
-                insertStatement.setString(2, username.trim());
+                insertStatement.setString(1, name);
+                insertStatement.setString(2, username);
                 insertStatement.setString(3, hashedPassword);
 
                 insertStatement.executeUpdate();
@@ -77,10 +90,17 @@ public class AuthManager {
     public static int login(String username, String password) {
 
         if (username == null || password == null
-                || username.trim().isEmpty()
+                || username.isBlank()
                 || password.isEmpty()) {
 
             System.out.println("Username and password are required.");
+            return -1;
+        }
+
+        username = username.trim();
+
+        if (username.length() > 30) {
+            System.out.println("Invalid username or password.");
             return -1;
         }
 
@@ -89,7 +109,7 @@ public class AuthManager {
         try (Connection connection = DatabaseManager.getConnection();
                 PreparedStatement statement = connection.prepareStatement(sql)) {
 
-            statement.setString(1, username.trim());
+            statement.setString(1, username);
 
             try (ResultSet result = statement.executeQuery()) {
 
