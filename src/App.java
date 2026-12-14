@@ -49,7 +49,6 @@ public class App {
         scanner.close();
     }
 
-    // REGISTER
     private static void registerUser(Scanner scanner) {
 
         System.out.println("\n========== REGISTER ==========");
